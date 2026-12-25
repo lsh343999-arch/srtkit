@@ -1,8 +1,8 @@
 # srtkit
 
-用 MoonBit 写的字幕时间轴工具库：解析、拆分、平移、校验和生成 SRT 字幕。
-A small MoonBit library for parsing, splitting, shifting, validating and
-generating SRT subtitles with millisecond timestamps.
+用 MoonBit 写的字幕时间轴工具库：解析、拆分、合并、平移、校验和生成 SRT / WebVTT 字幕。
+A small MoonBit library for parsing, splitting, merging, shifting,
+validating and generating SRT / WebVTT subtitles with millisecond timestamps.
 
 做短视频和口播内容时经常遇到三个问题：字幕一条太长、时间轴整体偏移、
 只有文案没有时间。srtkit 把这三件事做成一组可测试的纯函数，不依赖任何
@@ -22,6 +22,12 @@ generating SRT subtitles with millisecond timestamps.
 | `sort_cues(cues)` | 按开始时间排序 |
 | `validate_cues(cues)` | 检查时长倒置、空文本、乱序、重叠，返回问题清单 |
 | `span_ms(cues)` / `char_count(s)` | 时间轴总跨度 / 按可见字符计数（中文、emoji 各算 1） |
+| `parse_vtt(content)` / `to_vtt(cues)` | 解析/生成 WebVTT（浏览器 `<track>` 格式），处理 NOTE 块、cue 标识和设置 |
+| `cue_chars_per_second(cue)` / `check_reading_speed(cues, ...)` | 计算每条字幕的阅读速度（字/秒），报告超速字幕 |
+| `suggest_max_chars(duration_ms, ...)` / `extend_fast_cues(cues, ...)` | 按时长建议字数上限 / 延长超速字幕的显示时间（不越过下一条） |
+| `merge_short_cues(cues, ...)` / `join_cue_text(a, b)` | 合并相邻短句（自动字幕的碎句），中文无缝拼接、英文自动补空格 |
+| `normalize_cues(cues)` / `strip_markup(text)` | 去除 `<i>` 等标记、规范化空白、删空字幕 |
+| `cue_stats(cues, ...)` / `stats_report(cues, ...)` | 整文件统计：条数、平均时长、最高读速、超速条数 |
 
 ## 快速开始
 
@@ -43,8 +49,8 @@ println(@srtkit.to_srt(generated))
 需要先安装 MoonBit 工具链（https://www.moonbitlang.com/download）。
 
 ```bash
-moon test          # 12 个黑盒测试
-moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生成时间轴
+moon test          # 26 个黑盒测试
+moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生成 → WebVTT → 合并/规范化 → 读速与统计
 ```
 
 演示的实际输出见 `examples/demo-output.txt`，示例字幕见 `examples/sample.srt`。
@@ -60,7 +66,8 @@ moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生�
 
 ## 已知限制
 
-- 只处理 SRT 的核心格式（序号、时间行、文本），不解析样式标签和坐标。
+- 只处理 SRT / WebVTT 的核心格式（时间行、文本），不解析样式和坐标；
+  标记标签可用 `strip_markup` 去除，但不保留样式信息。
 - `build_cues` 的时长是按字数估算的，适合做初版时间轴，不替代语音对齐。
 - 拆句按标点和字数规则进行，不做语义分词。
 

@@ -1,6 +1,8 @@
 ///|
 /// Runnable demo: parse an SRT document, split an over-long cue,
-/// validate the timeline, then generate a fresh timeline from a script.
+/// validate the timeline, generate a fresh timeline from a script,
+/// then exercise WebVTT conversion, reading-speed checks, merging,
+/// normalisation and statistics.
 /// Run with `moon run cmd/main` from the project root.
 fn main {
   let doc =
@@ -25,4 +27,26 @@ fn main {
     "我们明天见。",
   ])
   println(@srtkit.to_srt(generated))
+  println("the same split cues as WebVTT for a browser <track>:")
+  println(@srtkit.to_vtt(split))
+  let messy : Array[@srtkit.Cue] = [
+    { start_ms: 0, end_ms: 600, text: "<i>然后</i>", },
+    { start_ms: 700, end_ms: 1200, text: "  我们  ", },
+    { start_ms: 1300, end_ms: 2200, text: "就出发了", },
+    {
+      start_ms: 3000,
+      end_ms: 4000,
+      text: "这一句塞了太多字在一秒钟里面观众完全看不过来啊",
+    },
+  ]
+  let cleaned = @srtkit.merge_short_cues(@srtkit.normalize_cues(messy))
+  println("after normalising markup/whitespace and merging short cues:")
+  println(@srtkit.to_srt(cleaned))
+  let speed_issues = @srtkit.check_reading_speed(cleaned)
+  println("reading-speed issues: " + speed_issues.length().to_string())
+  for issue in speed_issues {
+    println("  " + issue)
+  }
+  println("statistics for the cleaned timeline:")
+  println(@srtkit.stats_report(cleaned))
 }

@@ -10,11 +10,29 @@ pub fn build_cues(Array[String], start_ms? : Int32, ms_per_char? : Int32, min_du
 
 pub fn char_count(String) -> Int32
 
+pub fn check_reading_speed(Array[Cue], max_chars_per_second? : Int32) -> Array[String]
+
+pub fn cue_chars_per_second(Cue) -> Int32
+
+pub fn cue_stats(Array[Cue], max_chars_per_second? : Int32) -> CueStats
+
+pub fn extend_fast_cues(Array[Cue], max_chars_per_second? : Int32) -> Array[Cue]
+
 pub fn format_timestamp(Int32) -> String
+
+pub fn format_timestamp_vtt(Int32) -> String
+
+pub fn join_cue_text(String, String) -> String
+
+pub fn merge_short_cues(Array[Cue], max_gap_ms? : Int32, max_chars? : Int32) -> Array[Cue]
+
+pub fn normalize_cues(Array[Cue]) -> Array[Cue]
 
 pub fn parse_srt(String) -> Array[Cue]
 
 pub fn parse_timestamp(String) -> Int32?
+
+pub fn parse_vtt(String) -> Array[Cue]
 
 pub fn shift_cues(Array[Cue], Int32) -> Array[Cue]
 
@@ -26,7 +44,15 @@ pub fn split_long_cues(Array[Cue], Int32) -> Array[Cue]
 
 pub fn split_text(String, Int32) -> Array[String]
 
+pub fn stats_report(Array[Cue], max_chars_per_second? : Int32) -> String
+
+pub fn strip_markup(String) -> String
+
+pub fn suggest_max_chars(Int32, max_chars_per_second? : Int32) -> Int32
+
 pub fn to_srt(Array[Cue]) -> String
+
+pub fn to_vtt(Array[Cue]) -> String
 
 pub fn validate_cues(Array[Cue]) -> Array[String]
 
@@ -38,6 +64,17 @@ pub(all) struct Cue {
   start_ms : Int32
   end_ms : Int32
   text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CueStats {
+  cue_count : Int32
+  total_chars : Int32
+  total_duration_ms : Int32
+  avg_duration_ms : Int32
+  max_chars_per_second : Int32
+  fast_cue_count : Int32
+  span_ms : Int32
 }
 
 // Type aliases

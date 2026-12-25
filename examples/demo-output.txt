@@ -32,3 +32,38 @@ generated timeline from a plain script:
 我们明天见。
 
 
+the same split cues as WebVTT for a browser <track>:
+WEBVTT
+
+00:00:01.000 --> 00:00:03.105
+欢迎来到今天的节目，
+
+00:00:03.105 --> 00:00:05.842
+我们先聊聊最近很火的 AI
+
+00:00:05.842 --> 00:00:09.000
+编程工具到底能帮普通人做什么。
+
+00:00:09.500 --> 00:00:12.000
+答案是：先把一件小事做完。
+
+
+after normalising markup/whitespace and merging short cues:
+1
+00:00:00,000 --> 00:00:02,200
+然后我们就出发了
+
+2
+00:00:03,000 --> 00:00:04,000
+这一句塞了太多字在一秒钟里面观众完全看不过来啊
+
+
+reading-speed issues: 1
+  cue 2: reads at 23 chars/sec, over the limit of 20
+statistics for the cleaned timeline:
+cues: 2
+total chars: 31
+avg duration: 1600 ms
+max reading speed: 23 chars/sec
+cues over 20 chars/sec: 1
+span: 4000 ms
