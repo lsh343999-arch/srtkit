@@ -1,0 +1,45 @@
+// Generated file, DON'T EDIT IT
+package "lsh343999-arch/srtkit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn build_cues(Array[String], start_ms? : Int32, ms_per_char? : Int32, min_duration_ms? : Int32, gap_ms? : Int32) -> Array[Cue]
+
+pub fn char_count(String) -> Int32
+
+pub fn format_timestamp(Int32) -> String
+
+pub fn parse_srt(String) -> Array[Cue]
+
+pub fn parse_timestamp(String) -> Int32?
+
+pub fn shift_cues(Array[Cue], Int32) -> Array[Cue]
+
+pub fn sort_cues(Array[Cue]) -> Array[Cue]
+
+pub fn span_ms(Array[Cue]) -> Int32
+
+pub fn split_long_cues(Array[Cue], Int32) -> Array[Cue]
+
+pub fn split_text(String, Int32) -> Array[String]
+
+pub fn to_srt(Array[Cue]) -> String
+
+pub fn validate_cues(Array[Cue]) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Cue {
+  start_ms : Int32
+  end_ms : Int32
+  text : String
+}
+
+// Type aliases
+
+// Traits
