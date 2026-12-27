@@ -1,8 +1,11 @@
 # srtkit
 
-用 MoonBit 写的字幕时间轴工具库：解析、拆分、合并、平移、校验和生成 SRT / WebVTT 字幕。
+用 MoonBit 写的字幕时间轴工具库：解析、拆分、合并、平移、校验和生成 SRT / WebVTT / ASS 字幕。
 A small MoonBit library for parsing, splitting, merging, shifting,
-validating and generating SRT / WebVTT subtitles with millisecond timestamps.
+validating and generating SRT / WebVTT / ASS subtitles with millisecond timestamps.
+
+**在线版**：`web/index.html` 是浏览器 playground（逻辑为本库编译成的
+JavaScript，见下方“浏览器在线版”），粘贴字幕即可拆分、平移、互转、校验。
 
 做短视频和口播内容时经常遇到三个问题：字幕一条太长、时间轴整体偏移、
 只有文案没有时间。srtkit 把这三件事做成一组可测试的纯函数，不依赖任何
@@ -23,6 +26,9 @@ validating and generating SRT / WebVTT subtitles with millisecond timestamps.
 | `validate_cues(cues)` | 检查时长倒置、空文本、乱序、重叠，返回问题清单 |
 | `span_ms(cues)` / `char_count(s)` | 时间轴总跨度 / 按可见字符计数（中文、emoji 各算 1） |
 | `parse_vtt(content)` / `to_vtt(cues)` | 解析/生成 WebVTT（浏览器 `<track>` 格式），处理 NOTE 块、cue 标识和设置 |
+| `parse_ass(content)` / `to_ass(cues)` | 解析/生成 ASS/SSA（mpv/VLC/PotPlayer 常用格式）：按 `[Events]` 的 `Format:` 字段序解析，文本可含逗号，`{\...}` 样式标签剥离、`\N` 转换行；渲染带标准头与 Default 样式 |
+| `srt_to_ass(content)` / `ass_to_srt(content)` | SRT 与 ASS 一步互转 |
+| `format_timestamp_ass(ms)` / `parse_timestamp_ass(s)` | ASS 的 `H:MM:SS.cc`（厘秒）时间戳互转 |
 | `cue_chars_per_second(cue)` / `check_reading_speed(cues, ...)` | 计算每条字幕的阅读速度（字/秒），报告超速字幕 |
 | `suggest_max_chars(duration_ms, ...)` / `extend_fast_cues(cues, ...)` | 按时长建议字数上限 / 延长超速字幕的显示时间（不越过下一条） |
 | `merge_short_cues(cues, ...)` / `join_cue_text(a, b)` | 合并相邻短句（自动字幕的碎句），中文无缝拼接、英文自动补空格 |
@@ -72,7 +78,7 @@ println(@srtkit.to_srt(generated))
 ## 命令行工具
 
 `cmd/srtkit` 是一个可直接用的 CLI（native 后端）：从文件或 stdin
-读 SRT / WebVTT（自动识别），输出到 stdout 或 `-o` 指定的文件。
+读 SRT / WebVTT / ASS（自动识别），输出到 stdout 或 `-o` 指定的文件。
 退出码：0 正常、1 `check` 发现问题、2 用法或输入错误。
 
 ```bash
@@ -111,7 +117,28 @@ $ srtkit shift -500 examples/sample.srt
 欢迎来到今天的节目，我们先聊聊最近很火的 AI 编程工具到底能帮普通人做什么。
 ```
 
-转成浏览器 `<track>` 用的 WebVTT（`--to srt` 反向亦可）：
+转成 ASS（mpv/VLC/PotPlayer 直接打开；`--to srt`/`--to vtt` 亦可，
+ASS 输入同样自动识别，样式标签会被剥离、`\N` 转成换行）：
+
+```bash
+$ srtkit convert --to ass examples/sample.srt
+[Script Info]
+Title: srtkit subtitles
+ScriptType: v4.00+
+...
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:09.00,Default,,0,0,0,,欢迎来到今天的节目，我们先聊聊最近很火的 AI 编程工具到底能帮普通人做什么。
+Dialogue: 0,0:00:09.50,0:00:12.00,Default,,0,0,0,,答案是：先把一件小事做完。
+
+$ srtkit convert --to srt examples/sample.ass
+1
+00:00:01,000 --> 00:00:03,500
+欢迎来到今天的节目，
+我们先聊聊 AI 编程工具。
+```
+
+转成浏览器 `<track>` 用的 WebVTT：
 
 ```bash
 $ srtkit convert --to vtt examples/sample.srt
@@ -155,11 +182,30 @@ $ printf '早上好，今天也要加油。\n我们明天见。\n' | srtkit buil
 需要先安装 MoonBit 工具链（https://www.moonbitlang.com/download）。
 
 ```bash
-moon test          # 45 个黑盒测试（含边界测试）
+moon test          # 54 个黑盒测试（含边界与 ASS 测试）
 moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生成 → WebVTT → 合并/规范化 → 读速与统计
 ```
 
 演示的实际输出见 `examples/demo-output.txt`，示例字幕见 `examples/sample.srt`。
+
+## 浏览器在线版
+
+`web/index.html` + `web/srtkit.js` 是一个零依赖的单页 playground：
+粘贴 SRT / WebVTT / ASS（或纯文案），选择拆分、平移、互转
+（SRT/WebVTT/ASS）、合并、规范化、校验统计、文案生成时间轴，
+右侧实时出结果并可一键复制。全部逻辑在浏览器本地运行，不上传内容。
+
+`srtkit.js` 不是手写的 JS 复刻，而是 `cmd/web`（调用本库的
+`process` 函数）经 `moon build --target js --release` 编译的产物，
+由 `scripts/build-web.sh` 生成并导出为 `globalThis.srtkitProcess`。
+重新生成：
+
+```bash
+bash scripts/build-web.sh
+```
+
+本地打开：直接用浏览器打开 `web/index.html`，或在仓库根目录
+`python3 -m http.server 8000` 后访问 `http://localhost:8000/web/`。
 
 ## 设计取舍
 
@@ -172,8 +218,9 @@ moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生�
 
 ## 已知限制
 
-- 只处理 SRT / WebVTT 的核心格式（时间行、文本），不解析样式和坐标；
-  标记标签可用 `strip_markup` 去除，但不保留样式信息。
+- SRT / WebVTT 只处理核心格式（时间行、文本）；ASS 解析保留时间与文本，
+  样式、位置、特效按设计丢弃（`{\...}` 标签剥离），渲染时生成统一的
+  Default 样式。ASS 时间戳只有厘秒精度，渲染会截断最后一位毫秒。
 - `build_cues` 的时长是按字数估算的，适合做初版时间轴，不替代语音对齐。
 - 拆句按标点和字数规则进行，不做语义分词。
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 (2026-12-27)
+
+- ASS/SSA subtitle support (`ass.mbt`): `parse_ass` honours the
+  `[Events]` `Format:` field order, keeps commas inside cue text,
+  strips `{\...}` override tags, turns `\N` into newlines and
+  skips `Comment:`/malformed lines; `to_ass` renders a complete
+  document with `[Script Info]`, a `Default` style and `Dialogue:`
+  lines; `srt_to_ass`/`ass_to_srt` convert in one call, and
+  `format_timestamp_ass`/`parse_timestamp_ass` handle centisecond
+  timestamps. Style policy is documented in the module header.
+- CLI: `convert --to ass`, and ASS input is auto-detected for every
+  subcommand. New `examples/sample.ass`.
+- Browser playground (`web/index.html`): paste SRT/WebVTT/ASS, run
+  split/shift/convert/merge/normalize/check/build in the page. The
+  logic is the real library compiled to JavaScript
+  (`cmd/web` + `scripts/build-web.sh`), not a JS reimplementation.
+- Test suite grown from 45 to 54 tests with ASS coverage.
+
 ## 0.2.0 (2026-12-27)
 
 - New command-line tool `cmd/srtkit`: `split`, `shift`, `convert`
