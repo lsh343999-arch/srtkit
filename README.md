@@ -4,8 +4,9 @@
 A small MoonBit library for parsing, splitting, merging, shifting,
 validating and generating SRT / WebVTT / ASS subtitles with millisecond timestamps.
 
-**在线版**：`web/index.html` 是浏览器 playground（逻辑为本库编译成的
-JavaScript，见下方“浏览器在线版”），粘贴字幕即可拆分、平移、互转、校验。
+**在线版**：https://lsh343999-arch.github.io/srtkit/web/ —— 浏览器
+playground（逻辑为本库编译成的 JavaScript，见下方“浏览器在线版”），
+粘贴字幕即可拆分、平移、互转、校验。
 
 做短视频和口播内容时经常遇到三个问题：字幕一条太长、时间轴整体偏移、
 只有文案没有时间。srtkit 把这三件事做成一组可测试的纯函数，不依赖任何
@@ -204,7 +205,10 @@ moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生�
 bash scripts/build-web.sh
 ```
 
-本地打开：直接用浏览器打开 `web/index.html`，或在仓库根目录
+在线使用：https://lsh343999-arch.github.io/srtkit/web/
+（GitHub Pages 托管，无需安装）。
+
+本地打开（备选）：直接用浏览器打开 `web/index.html`，或在仓库根目录
 `python3 -m http.server 8000` 后访问 `http://localhost:8000/web/`。
 
 ## 设计取舍
