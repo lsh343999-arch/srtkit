@@ -69,12 +69,93 @@ let generated = @srtkit.build_cues(["早上好，今天也要加油。", "我们
 println(@srtkit.to_srt(generated))
 ```
 
+## 命令行工具
+
+`cmd/srtkit` 是一个可直接用的 CLI（native 后端）：从文件或 stdin
+读 SRT / WebVTT（自动识别），输出到 stdout 或 `-o` 指定的文件。
+退出码：0 正常、1 `check` 发现问题、2 用法或输入错误。
+
+```bash
+moon run --target native cmd/srtkit -- --help
+# 或先构建再直接运行：
+moon build --target native --release cmd/srtkit
+```
+
+拆长字幕（每条最多 16 字，时长按字数比例分配）：
+
+```bash
+$ srtkit split --max-chars 16 examples/sample.srt
+1
+00:00:01,000 --> 00:00:03,105
+欢迎来到今天的节目，
+
+2
+00:00:03,105 --> 00:00:05,842
+我们先聊聊最近很火的 AI
+
+3
+00:00:05,842 --> 00:00:09,000
+编程工具到底能帮普通人做什么。
+
+4
+00:00:09,500 --> 00:00:12,000
+答案是：先把一件小事做完。
+```
+
+整体提前半秒（负数平移，钳制在 0 以上）：
+
+```bash
+$ srtkit shift -500 examples/sample.srt
+1
+00:00:00,500 --> 00:00:08,500
+欢迎来到今天的节目，我们先聊聊最近很火的 AI 编程工具到底能帮普通人做什么。
+```
+
+转成浏览器 `<track>` 用的 WebVTT（`--to srt` 反向亦可）：
+
+```bash
+$ srtkit convert --to vtt examples/sample.srt
+WEBVTT
+
+00:00:01.000 --> 00:00:09.000
+欢迎来到今天的节目，我们先聊聊最近很火的 AI 编程工具到底能帮普通人做什么。
+```
+
+发布前体检（校验 + 统计，有问题时退出码为 1）：
+
+```bash
+$ srtkit check examples/sample.srt
+cues: 2
+total chars: 52
+avg duration: 5250 ms
+max reading speed: 5 chars/sec
+cues over 20 chars/sec: 0
+span: 11000 ms
+check: ok, no problems found
+```
+
+只有文案、没有时间时，从 stdin 生成时间轴：
+
+```bash
+$ printf '早上好，今天也要加油。\n我们明天见。\n' | srtkit build
+1
+00:00:00,000 --> 00:00:02,420
+早上好，今天也要加油。
+
+2
+00:00:02,540 --> 00:00:03,860
+我们明天见。
+```
+
+另外还有 `merge`（合并碎句）、`normalize`（去标记、整空白）、
+`stats`（只出统计）子命令，`srtkit --help` 有完整说明。
+
 ## 运行演示与测试
 
 需要先安装 MoonBit 工具链（https://www.moonbitlang.com/download）。
 
 ```bash
-moon test          # 26 个黑盒测试
+moon test          # 45 个黑盒测试（含边界测试）
 moon run cmd/main  # 可运行演示：解析 → 拆长句 → 校验 → 生成 → WebVTT → 合并/规范化 → 读速与统计
 ```
 
