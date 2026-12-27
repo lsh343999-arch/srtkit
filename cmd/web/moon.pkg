@@ -1,0 +1,5 @@
+import {
+  "lsh343999-arch/srtkit" @lib,
+}
+
+pkgtype(kind: "executable")

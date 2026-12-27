@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>srtkit 在线版 — 字幕时间轴工具</title>
+<meta name="description" content="用 MoonBit 写的字幕工具，编译为 JavaScript 在浏览器里直接运行：拆长字幕、平移时间轴、SRT/WebVTT/ASS 互转、校验统计、文案生成时间轴。">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0 auto; max-width: 1100px; padding: 20px 16px 40px; line-height: 1.55;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { opacity: .75; margin: 0 0 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; opacity: .9; }
+  select, input, button {
+    font: inherit; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid #8886; background: transparent; color: inherit;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: #888; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .panes { grid-template-columns: 1fr; } }
+  .pane label { display: block; font-size: .85rem; margin-bottom: 4px; opacity: .9; }
+  textarea {
+    width: 100%; min-height: 380px; resize: vertical; padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem; border-radius: 10px; border: 1px solid #8886;
+    background: transparent; color: inherit;
+  }
+  footer { margin-top: 18px; font-size: .85rem; opacity: .75; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>srtkit 在线版</h1>
+<p class="sub">字幕时间轴工具：粘贴 SRT / WebVTT / ASS，选操作，右边实时出结果。
+逻辑是 MoonBit 库本身编译成的 JavaScript（<code>cmd/web</code> → <code>web/srtkit.js</code>），
+全部在你的浏览器里运行，不上传任何内容。</p>
+
+<div class="controls">
+  <label>操作
+    <select id="op">
+      <option value="split" selected>拆长字幕</option>
+      <option value="shift">整体平移</option>
+      <option value="to-srt">转 SRT</option>
+      <option value="to-vtt">转 WebVTT</option>
+      <option value="to-ass">转 ASS</option>
+      <option value="merge">合并碎句</option>
+      <option value="normalize">去标记整空白</option>
+      <option value="check">校验 + 统计</option>
+      <option value="build">文案生成时间轴</option>
+    </select>
+  </label>
+  <label id="param-wrap"><span id="param-label">每条最多字数</span>
+    <input id="param" type="number" value="16" step="1">
+  </label>
+  <button id="copy" type="button">复制结果</button>
+  <span id="status" aria-live="polite"></span>
+</div>
+
+<div class="panes">
+  <div class="pane">
+    <label for="input">输入（SRT / WebVTT / ASS 自动识别；“文案生成”时粘贴纯文案）</label>
+    <textarea id="input" spellcheck="false">1
+00:00:01,000 --&gt; 00:00:09,000
+欢迎来到今天的节目，我们先聊聊最近很火的 AI 编程工具到底能帮普通人做什么。
+
+2
+00:00:09,500 --&gt; 00:00:12,000
+答案是：先把一件小事做完。
+</textarea>
+  </div>
+  <div class="pane">
+    <label for="output">结果</label>
+    <textarea id="output" spellcheck="false" readonly></textarea>
+  </div>
+</div>
+
+<footer>
+  源码与命令行工具：<a href="https://github.com/lsh343999-arch/srtkit">github.com/lsh343999-arch/srtkit</a>
+  · 包发布在 <a href="https://mooncakes.io/docs/lsh343999-arch/srtkit">mooncakes.io</a>，MIT 许可证。
+</footer>
+
+<script src="srtkit.js"></script>
+<script>
+  const input = document.getElementById('input');
+  const output = document.getElementById('output');
+  const op = document.getElementById('op');
+  const param = document.getElementById('param');
+  const paramWrap = document.getElementById('param-wrap');
+  const paramLabel = document.getElementById('param-label');
+  const status = document.getElementById('status');
+
+  function syncParam() {
+    if (op.value === 'split') {
+      paramWrap.style.display = '';
+      paramLabel.textContent = '每条最多字数';
+      if (!param.value || Number(param.value) <= 0) param.value = 16;
+    } else if (op.value === 'shift') {
+      paramWrap.style.display = '';
+      paramLabel.textContent = '平移毫秒（负数提前）';
+      if (param.value === '16') param.value = 500;
+    } else {
+      paramWrap.style.display = 'none';
+    }
+  }
+
+  function run() {
+    syncParam();
+    try {
+      output.value = globalThis.srtkitProcess(
+        input.value, op.value, parseInt(param.value, 10) || 0);
+      status.textContent = '';
+    } catch (e) {
+      output.value = '';
+      status.textContent = '运行出错：' + e.message;
+    }
+  }
+
+  input.addEventListener('input', run);
+  op.addEventListener('change', run);
+  param.addEventListener('input', run);
+  document.getElementById('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(output.value);
+      status.textContent = '已复制';
+    } catch (e) {
+      output.select();
+      status.textContent = '请手动复制（已选中）';
+    }
+  });
+  run();
+</script>
+</body>
+</html>
