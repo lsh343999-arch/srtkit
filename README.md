@@ -29,6 +29,31 @@ validating and generating SRT / WebVTT subtitles with millisecond timestamps.
 | `normalize_cues(cues)` / `strip_markup(text)` | 去除 `<i>` 等标记、规范化空白、删空字幕 |
 | `cue_stats(cues, ...)` / `stats_report(cues, ...)` | 整文件统计：条数、平均时长、最高读速、超速条数 |
 
+## 安装
+
+在已有 MoonBit 模块中添加依赖（包发布在
+[mooncakes.io](https://mooncakes.io)）：
+
+```bash
+moon add lsh343999-arch/srtkit
+```
+
+然后在 `moon.pkg` 的 `import` 中加入 `"lsh343999-arch/srtkit"`，
+代码里以 `@srtkit` 引用（见下方示例）。
+
+也可以从源码构建：
+
+```bash
+git clone https://github.com/lsh343999-arch/srtkit.git
+cd srtkit
+moon build
+moon test
+moon run cmd/main
+```
+
+需要 MoonBit 工具链（https://www.moonbitlang.com/download），
+本项目在 moonc v1.0.0-rc3 上开发与测试。
+
 ## 快速开始
 
 ```moonbit
