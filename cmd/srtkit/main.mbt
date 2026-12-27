@@ -6,27 +6,28 @@
 ///   moon run cmd/srtkit -- split --max-chars 16 examples/sample.srt
 ///   moon run cmd/srtkit -- shift 500 examples/sample.srt
 ///   moon run cmd/srtkit -- convert --to vtt examples/sample.srt
+///   moon run cmd/srtkit -- convert --to ass examples/sample.srt
 ///   moon run cmd/srtkit -- check examples/sample.srt
 ///   cat script.txt | moon run cmd/srtkit -- build
 ///
 /// Input is read from the file argument, or from stdin when the file
-/// is omitted or "-". SRT and WebVTT input are auto-detected.
+/// is omitted or "-". SRT, WebVTT and ASS input are auto-detected.
 /// Output goes to stdout, or to the file given with -o/--output.
 
 ///|
-let version : String = "0.2.0"
+let version : String = "0.3.0"
 
 ///|
 fn usage() -> String {
   (
-    #|srtkit 0.2.0 - subtitle timeline toolkit
+    #|srtkit 0.3.0 - subtitle timeline toolkit
     #|
     #|Usage: srtkit <command> [options] [file]
     #|
     #|Commands:
     #|  split     Split cues longer than --max-chars (default 16)
     #|  shift     Shift all cues by <ms> milliseconds (may be negative)
-    #|  convert   Convert between SRT and WebVTT (--to srt|vtt)
+    #|  convert   Convert between SRT, WebVTT and ASS (--to srt|vtt|ass)
     #|  merge     Merge neighbouring short cues (--max-gap, --max-chars)
     #|  normalize Strip markup and tidy whitespace
     #|  check     Validate the timeline and print statistics
@@ -37,14 +38,14 @@ fn usage() -> String {
     #|  -o, --output <file>    Write output to a file instead of stdout
     #|      --max-chars <n>    Character limit for split/merge
     #|      --max-gap <ms>     Max silence gap for merge (default 400)
-    #|      --to <srt|vtt>     Target format for convert
+    #|      --to <srt|vtt|ass> Target format for convert
     #|      --ms-per-char <n>  Reading pace for build (default 220)
     #|      --min-duration <ms> Minimum cue duration for build (default 1200)
     #|      --gap <ms>         Silence between built cues (default 120)
     #|  -h, --help             Show this help
     #|      --version          Show version
     #|
-    #|Input is SRT or WebVTT (auto-detected), read from [file] or stdin.
+    #|Input is SRT, WebVTT or ASS (auto-detected), read from [file] or stdin.
     #|Exit codes: 0 ok, 1 check found problems, 2 usage or input error.
   )
 }
@@ -229,6 +230,8 @@ fn parse_input(content : String) -> Array[@lib.Cue] {
   let trimmed = content.trim()
   if trimmed.has_prefix("WEBVTT") {
     @lib.parse_vtt(content)
+  } else if content.contains("[Events]") || content.contains("Dialogue:") {
+    @lib.parse_ass(content)
   } else {
     @lib.parse_srt(content)
   }
@@ -237,7 +240,7 @@ fn parse_input(content : String) -> Array[@lib.Cue] {
 ///|
 fn require_cues(cues : Array[@lib.Cue]) -> Unit {
   if cues.length() == 0 {
-    fail("no subtitle cues found in input (expected SRT or WebVTT)")
+    fail("no subtitle cues found in input (expected SRT, WebVTT or ASS)")
   }
 }
 
@@ -319,9 +322,12 @@ async fn main {
           match opts.to_format {
             "vtt" => write_output(opts, @lib.to_vtt(cues))
             "srt" => write_output(opts, @lib.to_srt(cues))
-            "" => fail("convert needs --to srt or --to vtt")
+            "ass" => write_output(opts, @lib.to_ass(cues))
+            "" => fail("convert needs --to srt, --to vtt or --to ass")
             other =>
-              fail("unknown target format \"" + other + "\" (use srt or vtt)")
+              fail(
+                "unknown target format \"" + other + "\" (use srt, vtt or ass)",
+              )
           }
         "stats" => write_output(opts, @lib.stats_report(cues) + "\n")
         "check" => {
