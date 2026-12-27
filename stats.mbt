@@ -19,6 +19,8 @@ pub(all) struct CueStats {
 /// Summarise a cue list. `fast_cue_count` counts cues reading faster
 /// than `max_chars_per_second` (default 20), matching
 /// `check_reading_speed`. An empty list yields all zeros.
+/// Example: `cue_stats(cues).fast_cue_count` counts cues reading
+/// faster than 20 chars/sec.
 pub fn cue_stats(
   cues : Array[Cue],
   max_chars_per_second~ : Int32 = 20,
@@ -60,6 +62,8 @@ pub fn cue_stats(
 ///|
 /// Render `cue_stats` as a short human-readable report, suitable for
 /// printing in a command-line tool or pasting into a review note.
+/// Example output starts with `"cues: 2"` and ends with the total
+/// span in milliseconds.
 pub fn stats_report(
   cues : Array[Cue],
   max_chars_per_second~ : Int32 = 20,

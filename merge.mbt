@@ -33,6 +33,8 @@ fn first_char(s : String) -> Char? {
 /// joins seamlessly ("然后" + "我们" = "然后我们") while English
 /// keeps its word boundary ("hello" + "world" = "hello world").
 /// Existing trailing/leading whitespace is normalised away first.
+/// Example: `join_cue_text("hello", "world")` is `"hello world"`,
+/// while `join_cue_text("然后", "我们")` is `"然后我们"`.
 pub fn join_cue_text(left : String, right : String) -> String {
   let a = trim_str(left)
   let b = trim_str(right)
@@ -55,6 +57,8 @@ pub fn join_cue_text(left : String, right : String) -> String {
 /// text stays within `max_chars` characters (default 24). A merged
 /// cue spans from the first cue's start to the last cue's end.
 /// Cues are processed in the given order; sort first if needed.
+/// Example: "然后" (0-600 ms) and "我们" (700-1200 ms) merge into
+/// one cue "然后我们" spanning 0-1200 ms.
 pub fn merge_short_cues(
   cues : Array[Cue],
   max_gap_ms~ : Int32 = 400,

@@ -21,6 +21,7 @@ fn trim_str(s : String) -> String {
 ///|
 /// Count Unicode characters (not bytes, not UTF-16 code units), so a
 /// Chinese character and an emoji each count as one visible character.
+/// Example: `char_count("你好😀")` is `3`.
 pub fn char_count(s : String) -> Int32 {
   let mut n = 0
   for _ in s.iter() {
@@ -49,6 +50,7 @@ fn parse_uint(s : String) -> Int32? {
 /// Parse an SRT timestamp such as "00:01:23,456" (a dot before the
 /// milliseconds is also accepted) into milliseconds.
 /// Returns None for malformed input instead of raising.
+/// Example: `parse_timestamp("00:01:23,456")` is `Some(83456)`.
 pub fn parse_timestamp(s : String) -> Int32? {
   let parts : Array[String] = []
   for part in trim_str(s).split(":") {
@@ -102,6 +104,7 @@ fn pad(num : Int32, width : Int32) -> String {
 ///|
 /// Format milliseconds as an SRT timestamp "HH:MM:SS,mmm".
 /// Negative values are clamped to zero.
+/// Example: `format_timestamp(83456)` is `"00:01:23,456"`.
 pub fn format_timestamp(ms : Int32) -> String {
   let total = if ms < 0 { 0 } else { ms }
   let hours = total / 3600000
@@ -168,6 +171,8 @@ fn cue_from_block(block : Array[String]) -> Cue? {
 /// line, bad timestamps, empty text) are skipped, so one broken cue does
 /// not lose the rest of the file. Cue numbers in the input are ignored;
 /// `to_srt` renumbers from 1.
+/// Example: `parse_srt("1\n00:00:01,000 --> 00:00:02,000\nhi\n")`
+/// returns one cue starting at 1000 ms with text `"hi"`.
 pub fn parse_srt(content : String) -> Array[Cue] {
   let cues : Array[Cue] = []
   let mut block : Array[String] = []
@@ -191,6 +196,8 @@ pub fn parse_srt(content : String) -> Array[Cue] {
 
 ///|
 /// Render cues back to an SRT document, renumbered from 1.
+/// Example: rendering one cue `{ start_ms: 0, end_ms: 1000, text: "hi" }`
+/// gives `"1\n00:00:00,000 --> 00:00:01,000\nhi\n\n"`.
 pub fn to_srt(cues : Array[Cue]) -> String {
   let buf = StringBuilder()
   for i in 0..<cues.length() {
@@ -227,6 +234,8 @@ fn is_break_char(c : Char) -> Bool {
 /// Split text into chunks of at most `max_chars` characters, preferring
 /// to break after punctuation or spaces. A single run longer than the
 /// limit with no break point is hard-split so the limit always holds.
+/// Example: `split_text("你好，世界。今天天气不错。", 6)` breaks
+/// after punctuation into chunks of at most 6 characters.
 pub fn split_text(text : String, max_chars : Int32) -> Array[String] {
   if max_chars <= 0 {
     return [text]
@@ -296,6 +305,8 @@ pub fn split_text(text : String, max_chars : Int32) -> Array[String] {
 /// cues. The original time span is shared out in proportion to each
 /// chunk's character count, and the last chunk ends exactly where the
 /// original cue ended, so splitting never drifts the timeline.
+/// Example: an 8-second cue of 32 characters split at 16 becomes
+/// two cues of about 4 seconds each, ending where the original ended.
 pub fn split_long_cues(cues : Array[Cue], max_chars : Int32) -> Array[Cue] {
   if max_chars <= 0 {
     return cues
@@ -332,6 +343,8 @@ pub fn split_long_cues(cues : Array[Cue], max_chars : Int32) -> Array[Cue] {
 /// that has no timing yet). Each line is shown for
 /// `max(min_duration_ms, char_count * ms_per_char)` milliseconds,
 /// followed by `gap_ms` of silence. Empty lines are skipped.
+/// Example: `build_cues(["早上好。", "我们明天见。"])` lays the two
+/// lines back to back with a 120 ms gap between them.
 pub fn build_cues(
   lines : Array[String],
   start_ms~ : Int32 = 0,
@@ -360,6 +373,8 @@ pub fn build_cues(
 ///|
 /// Shift every cue by `offset_ms` (negative shifts earlier). Times are
 /// clamped at zero and a cue never ends before it starts.
+/// Example: `shift_cues(cues, 500)` delays every cue by half a
+/// second; `shift_cues(cues, -500)` brings them earlier.
 pub fn shift_cues(cues : Array[Cue], offset_ms : Int32) -> Array[Cue] {
   let result : Array[Cue] = []
   for cue in cues {
@@ -382,6 +397,8 @@ pub fn shift_cues(cues : Array[Cue], offset_ms : Int32) -> Array[Cue] {
 
 ///|
 /// Return the cues sorted by start time (stable for equal starts).
+/// Example: cues starting at 2000, 0 and 1000 ms come back in
+/// 0, 1000, 2000 order.
 pub fn sort_cues(cues : Array[Cue]) -> Array[Cue] {
   let result : Array[Cue] = []
   for cue in cues {
@@ -404,6 +421,8 @@ pub fn sort_cues(cues : Array[Cue]) -> Array[Cue] {
 /// Check a cue list for common timeline problems and return one
 /// human-readable message per problem (empty array means clean):
 /// non-positive duration, empty text, out-of-order or overlapping cues.
+/// Example: a cue ending before it starts yields
+/// `"cue 1: end is not after start"`.
 pub fn validate_cues(cues : Array[Cue]) -> Array[String] {
   let issues : Array[String] = []
   for i in 0..<cues.length() {
@@ -429,6 +448,7 @@ pub fn validate_cues(cues : Array[Cue]) -> Array[String] {
 
 ///|
 /// Total span covered by the cues in milliseconds (0 for an empty list).
+/// Example: cues covering 1s-3s and 5s-9s have `span_ms` 8000.
 pub fn span_ms(cues : Array[Cue]) -> Int32 {
   if cues.length() == 0 {
     return 0

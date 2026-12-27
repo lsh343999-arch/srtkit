@@ -9,6 +9,7 @@
 /// to the nearest integer. Returns 0 for non-positive durations so a
 /// broken cue does not look infinitely fast here; `validate_cues`
 /// reports the broken duration itself.
+/// Example: 20 characters shown for 1000 ms reads at 20 chars/sec.
 pub fn cue_chars_per_second(cue : Cue) -> Int32 {
   let duration = cue.end_ms - cue.start_ms
   if duration <= 0 {
@@ -22,6 +23,8 @@ pub fn cue_chars_per_second(cue : Cue) -> Int32 {
 /// Report every cue that reads faster than `max_chars_per_second`
 /// (default 20). Messages follow the same "cue N: ..." shape as
 /// `validate_cues`, so both lists can be shown together.
+/// Example: 30 characters in one second is reported as
+/// `"cue 1: reads at 30 chars/sec, over the limit of 20"`.
 pub fn check_reading_speed(
   cues : Array[Cue],
   max_chars_per_second~ : Int32 = 20,
@@ -48,6 +51,7 @@ pub fn check_reading_speed(
 /// the given reading speed. Feed the result to `split_long_cues` as
 /// its `max_chars` to split by readability instead of a fixed length:
 /// short cues get split harder than long ones.
+/// Example: `suggest_max_chars(2000)` is `40` at the default limit.
 pub fn suggest_max_chars(
   duration_ms : Int32,
   max_chars_per_second~ : Int32 = 20,
@@ -70,6 +74,8 @@ pub fn suggest_max_chars(
 /// `check_reading_speed` still reports those. Note that splitting a
 /// fast cue does not help on its own, because proportional splitting
 /// keeps every piece at the same characters-per-second.
+/// Example: 30 characters in 500 ms extends to 1500 ms when the
+/// next cue does not start sooner.
 pub fn extend_fast_cues(
   cues : Array[Cue],
   max_chars_per_second~ : Int32 = 20,

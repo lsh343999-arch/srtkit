@@ -6,6 +6,7 @@
 
 ///|
 /// Format milliseconds as a WebVTT timestamp "HH:MM:SS.mmm".
+/// Example: `format_timestamp_vtt(83456)` is `"00:01:23.456"`.
 pub fn format_timestamp_vtt(ms : Int32) -> String {
   format_timestamp(ms).replace_all(old=",", new=".")
 }
@@ -13,6 +14,8 @@ pub fn format_timestamp_vtt(ms : Int32) -> String {
 ///|
 /// Render cues as a WebVTT document. Cue numbers are omitted (WebVTT
 /// identifiers are optional) and the mandatory WEBVTT header is added.
+/// Example: `to_vtt(cues)` starts with the `"WEBVTT"` header followed
+/// by dot-separated timestamps a browser `<track>` accepts.
 pub fn to_vtt(cues : Array[Cue]) -> String {
   let buf = StringBuilder()
   buf.write_string("WEBVTT\n\n")
@@ -77,6 +80,8 @@ fn vtt_cue_from_block(block : Array[String]) -> Cue? {
 /// Parse a WebVTT document. The WEBVTT header, NOTE comment blocks,
 /// cue identifiers and cue settings are handled; malformed blocks are
 /// skipped, matching `parse_srt`'s tolerant behaviour.
+/// Example: `parse_vtt("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nhi\n")`
+/// returns one cue starting at 1000 ms.
 pub fn parse_vtt(content : String) -> Array[Cue] {
   let cues : Array[Cue] = []
   let mut block : Array[String] = []

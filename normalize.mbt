@@ -7,6 +7,8 @@
 /// Remove simple markup tags such as <i>, </i> or
 /// <font color="#fff"> from text. A '<' that is not closed by a '>'
 /// on the same line is kept, so "1 < 2" survives untouched.
+/// Example: `strip_markup("<i>你好</i>")` is `"你好"`, and
+/// `strip_markup("1 < 2")` keeps the literal `"<"`.
 pub fn strip_markup(text : String) -> String {
   let buf = StringBuilder()
   let mut in_tag = false
@@ -69,6 +71,7 @@ fn normalize_line(line : String) -> String {
 /// collapse ragged whitespace on every line, drop blank lines inside
 /// a cue, and drop cues whose text becomes empty. Timestamps and cue
 /// order are untouched.
+/// Example: a cue with text `"<i>你好</i>  世界"` becomes `"你好 世界"`.
 pub fn normalize_cues(cues : Array[Cue]) -> Array[Cue] {
   let result : Array[Cue] = []
   for cue in cues {
